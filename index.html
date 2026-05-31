@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPMS - College Project Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <h1>CPMS</h1>
+                <p>Project Management System</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" class="form-control" id="fullName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" class="form-control" id="email" placeholder="student@college.edu" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Role</label>
+                    <div class="role-selector">
+                        <div class="role-option active" data-role="student">
+                            <div>👨‍🎓 Student</div>
+                        </div>
+                        <div class="role-option" data-role="faculty">
+                            <div>👨‍🏫 Faculty/Admin</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">CPMS / Student</div>
+            <div class="user-info">
+                <div class="user-avatar" id="studentAvatar">S</div>
+                <span id="studentName">Student</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">My Projects</div>
+                    <div class="stat-value" id="studentTotalProjects">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending Review</div>
+                    <div class="stat-value" id="studentPendingProjects">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-value" id="studentApprovedProjects">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Deadline</div>
+                    <div class="stat-value" style="font-size: 20px;">Dec 31, 2026</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2 class="section-title">My Projects</h2>
+                <button class="btn-secondary" onclick="openUploadModal()">
+                    <span>+</span> Upload New Project
+                </button>
+            </div>
+
+            <div id="studentCategoriesContainer">
+                <!-- Dynamic category groups will be rendered here -->
+            </div>
+
+            <div class="archive-section">
+                <div class="section-header">
+                    <h2 class="section-title">Previous Batch Projects <span class="badge badge-archive">Archive</span></h2>
+                </div>
+
+                <div id="archiveCategoriesContainer">
+                    <!-- Dynamic archive category groups will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Faculty/Admin Dashboard -->
+    <div id="facultyDashboard" class="dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">CPMS / Faculty Admin</div>
+            <div class="user-info">
+                <div class="user-avatar" id="facultyAvatar">F</div>
+                <span id="facultyName">Faculty</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Projects</div>
+                    <div class="stat-value" id="facultyTotalProjects">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending Review</div>
+                    <div class="stat-value" id="facultyPendingProjects">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-value" id="facultyApprovedProjects">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Students</div>
+                    <div class="stat-value" id="activeStudents">0</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2 class="section-title">Project Submissions</h2>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-secondary" onclick="exportReport()">
+                        📊 Export Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="projects-tabs">
+                <button class="tab-btn active" onclick="filterFacultyProjects('all')">All Projects</button>
+                <button class="tab-btn" onclick="filterFacultyProjects('pending')">Pending Review</button>
+                <button class="tab-btn" onclick="filterFacultyProjects('approved')">Approved</button>
+                <button class="tab-btn" onclick="filterFacultyProjects('rejected')">Rejected</button>
+            </div>
+
+            <div id="facultyCategoriesContainer">
+                <!-- Dynamic faculty category groups will be rendered here -->
+            </div>
+
+            <!-- Quality Insights Section -->
+            <div style="margin-top: 60px; margin-bottom: 40px; padding: 24px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(20, 184, 166, 0.1)); border: 1px solid var(--primary); border-radius: 16px;">
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+                    <span>📊</span> Quality Benchmarking
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Current Submissions</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--primary-light);" id="currentSubmissionCount">0</div>
+                    </div>
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Archive Reference</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--accent-light);" id="archiveReferenceCount">0</div>
+                    </div>
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Approval Rate</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--success);" id="approvalRate">0%</div>
+                    </div>
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Category Coverage</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--secondary-light);" id="categoryCoverage">0</div>
+                    </div>
+                </div>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-top: 16px; line-height: 1.6;">
+                    💡 Use previous batch projects as quality benchmarks. Compare current submissions with archive projects to maintain consistency and quality standards.
+                </p>
+            </div>
+
+            <div class="archive-section">
+                <div class="section-header">
+                    <h2 class="section-title">Previous Batch Projects <span class="badge badge-archive">Archive Reference</span></h2>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 14px;">
+                    📚 Browse approved projects from previous batches for reference, comparison, and quality benchmarking
+                </p>
+
+                <div class="stats-grid" style="margin-bottom: 32px;">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Archive Projects</div>
+                        <div class="stat-value" id="archiveTotalProjects">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Project Categories</div>
+                        <div class="stat-value" id="archiveCategories">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Previous Batches</div>
+                        <div class="stat-value" id="archiveBatches">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Average Team Size</div>
+                        <div class="stat-value" id="archiveAvgTeam">0</div>
+                    </div>
+                </div>
+
+                <div id="facultyArchiveCategoriesContainer">
+                    <!-- Dynamic faculty archive category groups will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Project Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Upload New Project</h3>
+                <button class="btn-close" onclick="closeModal('uploadModal')">&times;</button>
+            </div>
+            
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" class="form-control" id="projectTitle" placeholder="Enter project title" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Project Domain / Category</label>
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="projectCategory" 
+                        placeholder="e.g., IoT, Machine Learning, Web Development, Cyber Security, Blockchain, etc." 
+                        list="categoryHints"
+                        required>
+                    <datalist id="categoryHints">
+                        <option value="IoT">
+                        <option value="Machine Learning">
+                        <option value="Web Development">
+                        <option value="Cyber Security">
+                        <option value="Blockchain">
+                        <option value="Mobile App Development">
+                        <option value="Data Science">
+                        <option value="Artificial Intelligence">
+                        <option value="Cloud Computing">
+                        <option value="Game Development">
+                        <option value="AR/VR">
+                        <option value="Robotics">
+                    </datalist>
+                    <small style="color: var(--text-secondary); font-size: 12px; margin-top: 4px; display: block;">
+                        💡 Enter any domain - the system will automatically create a category for it
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-control" id="projectDescription" rows="4" placeholder="Describe your project..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Team Members</label>
+                    <input type="text" class="form-control" id="projectTeam" placeholder="Enter team member names (comma separated)" required>
+                </div>
+
+                <div class="form-group">
+                    <label>GitHub Repository Link</label>
+                    <input type="url" class="form-control" id="projectGithub" placeholder="https://github.com/username/project">
+                </div>
+
+                <div class="form-group">
+                    <label>Live Demo Link (Optional)</label>
+                    <input type="url" class="form-control" id="projectDemo" placeholder="https://your-project-demo.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Project Files / Documentation</label>
+                    <input type="file" class="form-control" id="projectFiles" multiple accept=".pdf,.doc,.docx,.zip,.ppt,.pptx">
+                </div>
+
+                <div class="form-group">
+                    <label>Additional Resources (Drive/Dropbox Links)</label>
+                    <textarea class="form-control" id="projectResources" rows="2" placeholder="Add any Google Drive, Dropbox, or other resource links (one per line)"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Upload Project</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Project Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="viewModalTitle">Project Details</h3>
+                <button class="btn-close" onclick="closeModal('viewModal')">&times;</button>
+            </div>
+            
+            <div id="viewModalContent">
+                <!-- Project details will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
